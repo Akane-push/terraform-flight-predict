@@ -1,0 +1,24 @@
+gitleaks:
+  extends: .validate_base
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:951fa09e96c5354d7cac4674c922b3fe067410272b76dd763bafe443c9086b3c
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - .gitlab/scripts/gitleaks.sh
+  artifacts:
+    paths:
+      - gitleaks-report.sarif
+    expire_in: 1 week
+    when: always
+
+trivy-config:
+  extends: .validate_base
+  image:
+    name: docker.io/aquasec/trivy:0.76.2@sha256:6de8cab4203b682ff92d33ce947054682a32aece4e3bb64a189ba3851c885bbb
+    entrypoint: [""]
+  variables:
+    TRIVY_NO_PROGRESS: "true"
+  script:
+    - trivy config --severity HIGH,CRITICAL --exit-code 1 --skip-dirs .terraform --ignorefile .trivyignore.yaml .

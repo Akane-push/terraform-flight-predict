@@ -1,0 +1,15 @@
+.validate_base:
+  stage: validate
+  tags:
+    - runner-validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "test"
+  interruptible: true
+  timeout: 10 minutes
+
+.terraform_image:
+  image:
+    name: hashicorp/terraform:1.9.8@sha256:<DIGEST>   # même version que required_version
+    entrypoint: [""]

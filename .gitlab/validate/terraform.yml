@@ -1,0 +1,13 @@
+terraform-fmt:
+  extends: [.lint_base, .terraform_image]
+  script:
+    - terraform fmt -check -recursive -diff
+
+terraform-validate:
+  extends: [.lint_base, .terraform_image]
+  parallel:
+    matrix:
+      - TF_DIR: [terraform, terraform-k3s]
+  script:
+    - terraform -chdir="$TF_DIR" init -backend=false -input=false -lockfile=readonly
+    - terraform -chdir="$TF_DIR" validate
