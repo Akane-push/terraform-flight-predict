@@ -1,10 +1,10 @@
 terraform-fmt:
-  extends: [.lint_base, .terraform_image]
+  extends: [.validate_base, .terraform_image]
   script:
     - terraform fmt -check -recursive -diff
 
 terraform-validate:
-  extends: [.lint_base, .terraform_image]
+  extends: [.validate_base, .terraform_image]
   parallel:
     matrix:
       - TF_DIR: [terraform, terraform-k3s]
