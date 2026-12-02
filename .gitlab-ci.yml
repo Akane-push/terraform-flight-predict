@@ -1,5 +1,59 @@
 stages:
   - validate
+  - plan-infra
+  - provision
+  - configure
+  - plan-k3s
+  - deploy
+  - destroy
+
+variables:
+  TERRAFORM_DIR: "./terraform"
+  ANSIBLE_DIR: "./ansible"
+  TERRAFORM_K3S_DIR: "./terraform-k3s"
+
+.vault:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: $VAULT_AUTH_ROLE
+  before_script:
+    - !reference [.vault_login, script]
+    - !reference [.vault_functions, script]
+
+.vault_login:
+  script:
+    - |
+      set -o pipefail
+      VAULT_TOKEN=$(curl -sSf --request POST "$VAULT_SERVER_URL/v1/auth/jwt/login" \
+        --data "{\"role\":\"$VAULT_AUTH_ROLE\",\"jwt\":\"$VAULT_ID_TOKEN\"}" \
+        | jq -er .auth.client_token)
+      export VAULT_TOKEN
+
+.vault_functions:
+  script:
+    - |
+      vault_kv() {  - local: ".gitlab/validate.yml"
+        curl -sSf -H "X-Vault-Token: $VAULT_TOKEN" \
+          "$VAULT_SERVER_URL/v1/secret/data/$1" | jq -er --arg k "$2" '.data.data[$k]'
+      }
+      vault_to_tf_var() {
+        local value
+        value="$(vault_kv "$2" "$3")"
+        export "TF_VAR_$1=${value}"
+      }
+
+.ssh_agent_from_vault:
+  script:
+    - eval "$(ssh-agent -s)" > /dev/null
+    - trap 'ssh-agent -k > /dev/null 2>&1' EXIT
+    - vault_kv flight-predict/ssh private_key | ssh-add -t 3600 -
+    - ssh-add -L > id_ed25519.pub
+
+.vault_ssh:
+  extends: .vault
+  before_script:
+    - !reference [.vault, before_script]
+    - !reference [.ssh_agent_from_vault, script]
 
 workflow:
   rules:
