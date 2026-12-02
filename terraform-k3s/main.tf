@@ -1,5 +1,8 @@
 terraform {
-  required_version = ">= 1.0.0"
+  required_version = "~> 1.15"
+
+  backend "http" {}
+
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
