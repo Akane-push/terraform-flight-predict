@@ -9,6 +9,7 @@ terraform.tfstate*
 terraform.tfvars
 terraform.plan
 terraform.crash.log
+tfplan
 *.tf.json
 *.tf.backup
 *.tf.old
