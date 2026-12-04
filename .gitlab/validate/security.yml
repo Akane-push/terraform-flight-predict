@@ -1,7 +1,7 @@
 gitleaks:
   extends: .validate_base
   image:
-    name: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:951fa09e96c5354d7cac4674c922b3fe067410272b76dd763bafe443c9086b3c
+    name: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
     entrypoint: [""]
   variables:
     GIT_DEPTH: 0
@@ -16,7 +16,7 @@ gitleaks:
 trivy-config:
   extends: .validate_base
   image:
-    name: docker.io/aquasec/trivy:0.76.2@sha256:6de8cab4203b682ff92d33ce947054682a32aece4e3bb64a189ba3851c885bbb
+    name: docker.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
     entrypoint: [""]
   variables:
     TRIVY_NO_PROGRESS: "true"

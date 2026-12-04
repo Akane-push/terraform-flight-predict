@@ -32,7 +32,7 @@ variables:
 .vault_functions:
   script:
     - |
-      vault_kv() {  - local: ".gitlab/validate.yml"
+      vault_kv() { - local: ".gitlab/validate.yml"
         curl -sSf -H "X-Vault-Token: $VAULT_TOKEN" \
           "$VAULT_SERVER_URL/v1/secret/data/$1" | jq -er --arg k "$2" '.data.data[$k]'
       }
@@ -66,3 +66,8 @@ include:
   - local: ".gitlab/validate/security.yml"
   - local: ".gitlab/validate/lint.yml"
   - local: ".gitlab/validate/terraform.yml"
+  - local: ".gitlab/terraform-state.yml"
+  - local: ".gitlab/provision.yml"
+  - local: ".gitlab/configure.yml"
+  - local: ".gitlab/deploy.yml"
+  - local: ".gitlab/destroy.yml"
