@@ -1,0 +1,20 @@
+configure-infra:
+  extends: .vault_ssh
+  stage: configure
+  tags:
+    - runner-terra
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  needs:
+    - apply-infra
+  script:
+    - umask 077
+    - |
+      cat > "$ANSIBLE_DIR/inventory/group_vars/all/secrets.yml" << EOF
+      gitlab_runner_build: "$GITLAB_RUNNER_BUILD_TOKEN"
+      gitlab_runner_test_kube: "$GITLAB_RUNNER_TEST_KUBE_TOKEN"
+      gitlab_url: "https://gitlab.com"
+      EOF
+    - cd "$ANSIBLE_DIR" && ansible-playbook playbook.yml
+  after_script:
+    - rm -f "${ANSIBLE_DIR:?}/inventory/group_vars/all/secrets.yml"
