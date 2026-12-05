@@ -2,10 +2,6 @@
 kubeconfig_path = "./kubeconfig.yaml"
 namespace       = "flight-project"
 
-# Images  ================================================
-image_tag      = "latest"
-image_registry = "registry.gitlab.com/akane-push/flight-predict"
-
 # Secrets  ================================================
 lufth_client_id     = "CHANGEME"
 lufth_client_secret = "CHANGEME"
@@ -19,5 +15,3 @@ grafana_pass = "CHANGEME"
 gitlab_registry_user  = "CHANGEME"
 gitlab_registry_token = "CHANGEME"
 
-# Helm  ================================================
-airflow_chart_version = "1.22.0"

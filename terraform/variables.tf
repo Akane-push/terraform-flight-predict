@@ -1,22 +1,3 @@
-# OVH API  ================================================
-variable "ovh_application_key" {
-  description = "OVH API application key"
-  type        = string
-  sensitive   = true
-}
-
-variable "ovh_application_secret" {
-  description = "OVH API application secret"
-  type        = string
-  sensitive   = true
-}
-
-variable "ovh_consumer_key" {
-  description = "OVH API consumer key"
-  type        = string
-  sensitive   = true
-}
-
 # OpenStack  ================================================
 variable "os_tenant_id" {
   description = "OpenStack tenant/project ID"

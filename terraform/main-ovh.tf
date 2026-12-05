@@ -1,5 +1,5 @@
 terraform {
-  required_version = "~> 1.15"
+  required_version = "~> 1.17"
 
   backend "http" {}
 
@@ -8,18 +8,7 @@ terraform {
       source  = "terraform-provider-openstack/openstack"
       version = "~> 2.0"
     }
-    ovh = {
-      source  = "ovh/ovh"
-      version = ">= 2.7"
-    }
   }
-}
-
-provider "ovh" {
-  endpoint           = "ovh-eu"
-  application_key    = var.ovh_application_key
-  application_secret = var.ovh_application_secret
-  consumer_key       = var.ovh_consumer_key
 }
 
 provider "openstack" {
