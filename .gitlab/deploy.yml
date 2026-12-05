@@ -1,0 +1,42 @@
+plan-k3s:
+  stage: plan-k3s
+  extends: [.tf_state, .vault_ssh]
+  tags:
+    - runner-terra
+  variables:
+    TF_STATE_NAME: k3s
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  needs:
+    - configure-infra
+  script:
+    - .gitlab/scripts/fetch-kubeconfig.sh
+    - source .gitlab/scripts/load-k3s-vars.sh
+    - terraform -chdir=$TERRAFORM_K3S_DIR init -input=false
+    - terraform -chdir=$TERRAFORM_K3S_DIR plan -input=false -out=tfplan
+  after_script:
+    - rm -f "${TERRAFORM_K3S_DIR:?}/kubeconfig.yaml"
+  artifacts:
+    paths: [terraform-k3s/tfplan]
+    expire_in: 1 hour
+    access: none
+
+apply-k3s:
+  stage: deploy
+  extends: [.tf_state, .vault_ssh]
+  tags:
+    - runner-terra
+  variables:
+    TF_STATE_NAME: k3s
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
+  needs:
+    - plan-k3s
+  resource_group: k3s-state
+  script:
+    - .gitlab/scripts/fetch-kubeconfig.sh
+    - terraform -chdir=$TERRAFORM_K3S_DIR init -input=false
+    - terraform -chdir=$TERRAFORM_K3S_DIR apply -input=false tfplan
+  after_script:
+    - rm -f "${TERRAFORM_K3S_DIR:?}/kubeconfig.yaml"
