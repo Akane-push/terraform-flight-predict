@@ -21,7 +21,3 @@ gitlab_registry_token = "CHANGEME"
 
 # Helm  ================================================
 airflow_chart_version = "1.22.0"
-
-# Storage  ================================================
-k3s_node_name = "CHANGEME"
-k3s_host_path = "/home/ubuntu/flight-predict/Datas"
