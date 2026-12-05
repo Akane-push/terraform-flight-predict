@@ -3,7 +3,6 @@
   become: true
   roles:
     - common
-    - gitlab-runner
 
 - name: K3s install
   hosts: k3s_server
@@ -16,3 +15,9 @@
   become: true
   roles:
     - docker
+
+- name: GitLab runners
+  hosts: all
+  become: true
+  roles:
+    - gitlab_runner

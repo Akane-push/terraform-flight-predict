@@ -4,7 +4,7 @@
     rule: allow
     port: "6443"
     proto: tcp
- 
+
 - name: Allow Airflow NodePort
   ufw:
     rule: allow
@@ -22,22 +22,34 @@
     rule: allow
     port: "32001"
     proto: tcp
- 
+
 # K3s installation  ================================================
 - name: Check if K3s is already installed
   stat:
     path: /usr/local/bin/k3s
   register: k3s_binary
- 
-- name: Install K3s
-  shell: curl -sfL https://get.k3s.io | sh -
+
+- name: Download K3s install script (pinned to the release tag)
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version | urlencode }}/install.sh"
+    dest: /usr/local/share/k3s-install.sh
+    mode: "0700"
+    checksum: "sha256:{{ k3s_install_script_sha256 }}"
   when: not k3s_binary.stat.exists
- 
+
+- name: Install K3s
+  ansible.builtin.command: /usr/local/share/k3s-install.sh
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+    INSTALL_K3S_EXEC: "server --tls-san {{ ansible_host }}"
+  changed_when: true
+  when: not k3s_binary.stat.exists
+
 - name: Wait for K3s to be ready
   wait_for:
     path: /etc/rancher/k3s/k3s.yaml
     timeout: 60
- 
+
 # Kubeconfig  ================================================
 - name: Create .kube directory for ubuntu user
   file:
@@ -46,7 +58,7 @@
     owner: ubuntu
     group: ubuntu
     mode: "0755"
- 
+
 - name: Copy kubeconfig for ubuntu user
   copy:
     src: /etc/rancher/k3s/k3s.yaml
@@ -54,10 +66,10 @@
     owner: ubuntu
     group: ubuntu
     mode: "0600"
-    remote_src: yes
- 
+    remote_src: true
+
 - name: Enable and start K3s service
   service:
     name: k3s
-    enabled: yes
+    enabled: true
     state: started

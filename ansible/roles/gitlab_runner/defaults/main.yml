@@ -1,0 +1,2 @@
+gitlab_runner_kubectl_version: "1.37.2"
+gitlab_runner_helm_version: "4.3.0"

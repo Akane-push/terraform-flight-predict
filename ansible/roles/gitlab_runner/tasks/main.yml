@@ -1,0 +1,80 @@
+# Installation GitLab Runner  ================================================
+- name: Check if GitLab Runner is already installed
+  ansible.builtin.stat:
+    path: /usr/bin/gitlab-runner
+  register: gitlab_runner_binary
+
+- name: Add GitLab Runner repository
+  ansible.builtin.deb822_repository:
+    name: gitlab-runner
+    types: deb
+    uris: https://packages.gitlab.com/runner/gitlab-runner/ubuntu/
+    suites: "{{ ansible_distribution_release }}"
+    components: main
+    signed_by: https://packages.gitlab.com/runner/gitlab-runner/gpgkey
+    state: present
+  when: not gitlab_runner_binary.stat.exists
+
+- name: Install GitLab Runner
+  ansible.builtin.apt:
+    name: gitlab-runner
+    state: present
+    update_cache: true
+  when: not gitlab_runner_binary.stat.exists
+
+- name: Enable and start GitLab Runner service
+  ansible.builtin.service:
+    name: gitlab-runner
+    enabled: true
+    state: started
+
+# Registration  ================================================
+- name: List registered runners
+  ansible.builtin.command: gitlab-runner list
+  register: gitlab_runner_list
+  changed_when: false
+
+- name: Register GitLab Runner
+  # Le socket Docker est monté pour que les jobs de build utilisent le Docker de l'hôte.
+  # Exception documentée (docker.md) : équivaut à root sur cette VM jetable.
+  ansible.builtin.command: >
+    gitlab-runner register
+    --non-interactive
+    --url "{{ gitlab_url }}"
+    --token "{{ gitlab_runner_token }}"
+    --executor "{{ gitlab_runner_executor }}"
+    {% if gitlab_runner_executor == 'docker' %}
+    --docker-image "{{ gitlab_runner_docker_image }}"
+    --docker-volumes /var/run/docker.sock:/var/run/docker.sock
+    {% endif %}
+  # gitlab-runner écrit sa liste sur stderr : on cherche dans les deux flux.
+  when: gitlab_runner_name not in (gitlab_runner_list.stdout ~ gitlab_runner_list.stderr)
+  changed_when: true
+  no_log: true   # le jeton ne doit pas apparaître dans les logs Ansible
+
+# Installation kubectl (runner shell uniquement)  ================================================
+- name: Download kubectl
+  ansible.builtin.get_url:
+    url: "https://dl.k8s.io/release/v{{ gitlab_runner_kubectl_version }}/bin/linux/amd64/kubectl"
+    dest: /usr/local/bin/kubectl
+    mode: "0755"
+    checksum: "sha256:https://dl.k8s.io/release/v{{ gitlab_runner_kubectl_version }}/bin/linux/amd64/kubectl.sha256"
+  when: gitlab_runner_executor == 'shell'
+
+# Installation helm (runner shell uniquement)  ================================================
+- name: Download helm archive
+  ansible.builtin.get_url:
+    url: "https://get.helm.sh/helm-v{{ gitlab_runner_helm_version }}-linux-amd64.tar.gz"
+    dest: "/tmp/helm-v{{ gitlab_runner_helm_version }}.tar.gz"
+    mode: "0644"
+    checksum: "sha256:https://get.helm.sh/helm-v{{ gitlab_runner_helm_version }}-linux-amd64.tar.gz.sha256sum"
+  when: gitlab_runner_executor == 'shell'
+
+- name: Install helm binary
+  ansible.builtin.unarchive:
+    src: "/tmp/helm-v{{ gitlab_runner_helm_version }}.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    extra_opts: ["--strip-components=1", "linux-amd64/helm"]
+    creates: /usr/local/bin/helm
+  when: gitlab_runner_executor == 'shell'
