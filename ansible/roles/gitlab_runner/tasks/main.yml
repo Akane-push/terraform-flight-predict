@@ -35,8 +35,6 @@
   changed_when: false
 
 - name: Register GitLab Runner
-  # Le socket Docker est monté pour que les jobs de build utilisent le Docker de l'hôte.
-  # Exception documentée (docker.md) : équivaut à root sur cette VM jetable.
   ansible.builtin.command: >
     gitlab-runner register
     --non-interactive
@@ -47,10 +45,9 @@
     --docker-image "{{ gitlab_runner_docker_image }}"
     --docker-volumes /var/run/docker.sock:/var/run/docker.sock
     {% endif %}
-  # gitlab-runner écrit sa liste sur stderr : on cherche dans les deux flux.
   when: gitlab_runner_name not in (gitlab_runner_list.stdout ~ gitlab_runner_list.stderr)
   changed_when: true
-  no_log: true   # le jeton ne doit pas apparaître dans les logs Ansible
+  no_log: true
 
 # Installation kubectl (runner shell uniquement)  ================================================
 - name: Download kubectl
