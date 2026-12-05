@@ -32,7 +32,7 @@ variables:
 .vault_functions:
   script:
     - |
-      vault_kv() { - local: ".gitlab/validate.yml"
+      vault_kv() {
         curl -sSf -H "X-Vault-Token: $VAULT_TOKEN" \
           "$VAULT_SERVER_URL/v1/secret/data/$1" | jq -er --arg k "$2" '.data.data[$k]'
       }
@@ -62,7 +62,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "test"
 
 include:
-  - local: ".gitlab/validate/validate-state.yml"
+  - local: ".gitlab/validate/validate-base.yml"
   - local: ".gitlab/validate/security.yml"
   - local: ".gitlab/validate/lint.yml"
   - local: ".gitlab/validate/terraform.yml"
