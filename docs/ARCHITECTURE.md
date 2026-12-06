@@ -1,3 +1,4 @@
+```mermaid
 flowchart TD
 
 subgraph group_provisioning["VM provisioning"]
