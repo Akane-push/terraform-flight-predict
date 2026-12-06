@@ -6,7 +6,6 @@ IFS=$'\n\t'
 : "${CI_API_V4_URL:?}" "${CI_PROJECT_ID:?}"
 KUBECONFIG_FILE="${KUBECONFIG_FILE:-./terraform-k3s/kubeconfig.yaml}"
 
-# Le job utilise le state "k3s" : on lit l'output du state "infra" à part.
 infra_output() {
   export TF_HTTP_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/infra"
   terraform -chdir=./terraform init -input=false >&2

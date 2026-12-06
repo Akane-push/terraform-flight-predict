@@ -9,6 +9,8 @@ configure-infra:
     - apply-infra
   script:
     - umask 077
+    - GITLAB_RUNNER_BUILD_TOKEN="$(vault_kv flight-predict/gitlab-runners build_token)"
+    - GITLAB_RUNNER_TEST_KUBE_TOKEN="$(vault_kv flight-predict/gitlab-runners test_kube_token)"
     - |
       cat > "$ANSIBLE_DIR/inventory/group_vars/all/secrets.yml" << EOF
       gitlab_runner_build: "$GITLAB_RUNNER_BUILD_TOKEN"
