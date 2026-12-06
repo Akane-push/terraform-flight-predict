@@ -5,7 +5,7 @@
   variables:
     TF_STATE_NAME: infra
     TF_VAR_ssh_public_key_path: "../id_ed25519.pub"
-    TF_VAR_os_region: "RBX-A"
+    TF_VAR_os_region: "RBX"
   before_script:
     - !reference [.vault_ssh, before_script]
     - source .gitlab/scripts/load-infra-vars.sh
