@@ -28,6 +28,25 @@
     enabled: true
     state: started
 
+- name: Create .kube directory for gitlab-runner user
+  ansible.builtin.file:
+    path: /home/gitlab-runner/.kube
+    state: directory
+    owner: gitlab-runner
+    group: gitlab-runner
+    mode: "0700"
+  when: "'k3s_server' in group_names"
+
+- name: Copy kubeconfig for gitlab-runner user
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: /home/gitlab-runner/.kube/config
+    remote_src: true
+    owner: gitlab-runner
+    group: gitlab-runner
+    mode: "0600"
+  when: "'k3s_server' in group_names"
+
 # Registration  ================================================
 - name: List registered runners
   ansible.builtin.command: gitlab-runner list
