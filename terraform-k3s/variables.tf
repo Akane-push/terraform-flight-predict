@@ -11,6 +11,12 @@ variable "namespace" {
   default     = "flight-project"
 }
 
+variable "namespace_monitoring" {
+  description = "Kubernetes namespace for monitoring"
+  type        = string
+  default     = "monitoring"
+}
+
 # Secrets  ================================================
 variable "lufth_client_id" {
   description = "Lufthansa API client ID"
