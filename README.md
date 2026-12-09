@@ -101,7 +101,8 @@ La clef SSH est chargée dans un `ssh-agent` depuis Vault (`ssh-add -t 3600 -`) 
 - Branches et variables protégées, runner `runner-terra` verrouillé sur le projet et réservé aux refs protégées.
 - Pipelines publiques désactivées, Infrastructure limitée aux membres du projet.
 - Ansible : `host_key_checking = True`, téléchargements vérifiés par checksum, `no_log` sur l'enregistrement des runners.
-- Rôle `common` : UFW et durcissement SSH (à valider avec `sshd -T` après le premier déploiement).
+- Rôle `common` : UFW (ports ouverts : SSH, API Kubernetes 6443, NodePorts 32080 / 32081 / 32001) et durcissement SSH (connexion par mot de passe et par `root` désactivées).
+- Sur OVH Ext-Net, aucun filtrage n'est appliqué en amont de l'instance (testé avec UFW coupé) : UFW est la seule barrière réseau.
 
 ## Qualité du code
 
@@ -134,10 +135,10 @@ pre-commit run --all-files
 
 Projet de démonstration, pas de production :
 
-- Ports d'administration exposés pendant les tests ; UFW sert de seconde barrière.
+- UFW est le seul filtre réseau, et l'API Kubernetes (6443) est ouverte à toutes les sources (authentification par certificat uniquement).
 - Groupe de sécurité OVH **par défaut** : le quota de groupes personnalisés est à 0 sur ce projet, d'où `firewall.tf.example` non appliqué.
 - `runner-terra` tourne sur un serveur bare metal personnel.
 - Socket Docker montée sur `runner-build`.
 - Empreintes SSH acquises au premier contact (`ssh-keyscan`, principe *trust on first use*).
 - Les secrets Kubernetes sont en clair dans l'état Terraform (backend restreint aux membres).
-
+- Cluster mono-nœud ; la VM `k3s-server` (2 vCPU / 4 Go) est juste pour la pile complète Airflow + monitoring.
