@@ -1,6 +1,7 @@
 plan-k3s:
   stage: plan-k3s
-  extends: [.tf_state, .vault_ssh]
+  extends: [.tf_state, .vault_ssh, .retry_once]
+  allow_failure: false
   tags:
     - runner-terra
   variables:
@@ -24,6 +25,7 @@ plan-k3s:
 apply-k3s:
   stage: deploy
   extends: [.tf_state, .vault_ssh]
+  allow_failure: false
   tags:
     - runner-terra
   variables:
