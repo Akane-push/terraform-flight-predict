@@ -7,6 +7,9 @@ stages:
   - deploy
   - destroy
 
+default:
+  timeout: 30m
+
 variables:
   TERRAFORM_DIR: "./terraform"
   ANSIBLE_DIR: "./ansible"
