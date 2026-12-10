@@ -41,13 +41,13 @@ variable "vm_image" {
 }
 
 variable "vm_flavor_k3s" {
-  description = "Flavor for K3s server (ex: d2-4)"
+  description = "Flavor for K3s server (default: d2-8)"
   type        = string
-  default     = "d2-4"
+  default     = "d2-8"
 }
 
 variable "vm_flavor_runner" {
-  description = "Flavor for runner-build (ex: d2-2)"
+  description = "Flavor for runner-build (default: d2-4)"
   type        = string
-  default     = "d2-2"
+  default     = "d2-4"
 }
