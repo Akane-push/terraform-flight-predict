@@ -9,12 +9,22 @@ variable "namespace" {
   description = "Kubernetes namespace for the project"
   type        = string
   default     = "flight-project"
+
+  validation {
+    condition     = can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", var.namespace))
+    error_message = "namespace must be a DNS-1123 label: lowercase letters, digits and hyphens, 63 characters max."
+  }
 }
 
 variable "namespace_monitoring" {
   description = "Kubernetes namespace for monitoring"
   type        = string
   default     = "monitoring"
+
+  validation {
+    condition     = can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", var.namespace))
+    error_message = "namespace must be a DNS-1123 label: lowercase letters, digits and hyphens, 63 characters max."
+  }
 }
 
 # Secrets  ================================================
