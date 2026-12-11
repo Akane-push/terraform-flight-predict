@@ -7,3 +7,9 @@
     TF_HTTP_UNLOCK_ADDRESS: "$CI_API_V4_URL/projects/$CI_PROJECT_ID/terraform/state/$TF_STATE_NAME/lock"
     TF_HTTP_LOCK_METHOD: POST
     TF_HTTP_UNLOCK_METHOD: DELETE
+
+# Retry once, plan jobs only: transient network failure (Vault, GitLab API).
+.retry_once:
+  retry:
+    max: 1
+    when: script_failure

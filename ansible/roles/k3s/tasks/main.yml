@@ -50,6 +50,14 @@
     path: /etc/rancher/k3s/k3s.yaml
     timeout: 60
 
+- name: Create local PV data directory
+  ansible.builtin.file:
+    path: "{{ k3s_data_path }}"
+    state: directory
+    owner: "50000"
+    group: "0"
+    mode: "0775"
+
 # Kubeconfig  ================================================
 - name: Create .kube directory for ubuntu user
   file:

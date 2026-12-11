@@ -11,7 +11,7 @@
     - source .gitlab/scripts/load-infra-vars.sh
 
 plan-infra:
-  extends: .infra
+  extends: [.infra, .retry_once]
   stage: plan-infra
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
@@ -27,6 +27,7 @@ plan-infra:
 apply-infra:
   extends: .infra
   stage: provision
+  allow_failure: false
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual

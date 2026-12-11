@@ -3,13 +3,15 @@
   ansible.builtin.stat:
     path: /usr/bin/gitlab-runner
   register: gitlab_runner_binary
+  changed_when: false
+  failed_when: false
 
 - name: Add GitLab Runner repository
   ansible.builtin.deb822_repository:
     name: gitlab-runner
     types: deb
     uris: https://packages.gitlab.com/runner/gitlab-runner/ubuntu/
-    suites: "{{ ansible_distribution_release }}"
+    suites: "{{ ansible_facts['distribution_release'] }}"
     components: main
     signed_by: https://packages.gitlab.com/runner/gitlab-runner/gpgkey
     state: present
@@ -28,6 +30,25 @@
     enabled: true
     state: started
 
+- name: Create .kube directory for gitlab-runner user
+  ansible.builtin.file:
+    path: /home/gitlab-runner/.kube
+    state: directory
+    owner: gitlab-runner
+    group: gitlab-runner
+    mode: "0700"
+  when: "'k3s_server' in group_names"
+
+- name: Copy kubeconfig for gitlab-runner user
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: /home/gitlab-runner/.kube/config
+    remote_src: true
+    owner: gitlab-runner
+    group: gitlab-runner
+    mode: "0600"
+  when: "'k3s_server' in group_names"
+
 # Registration  ================================================
 - name: List registered runners
   ansible.builtin.command: gitlab-runner list
@@ -45,7 +66,7 @@
     --docker-image "{{ gitlab_runner_docker_image }}"
     --docker-volumes /var/run/docker.sock:/var/run/docker.sock
     {% endif %}
-  when: gitlab_runner_name not in (gitlab_runner_list.stdout ~ gitlab_runner_list.stderr)
+  when: gitlab_runner_token not in (gitlab_runner_list.stdout ~ gitlab_runner_list.stderr)
   changed_when: true
   no_log: true
 

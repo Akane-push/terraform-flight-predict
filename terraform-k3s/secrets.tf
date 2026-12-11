@@ -25,12 +25,11 @@ resource "kubernetes_secret" "auth_api" {
 }
 
 # Grafana credentials  ================================================
-resource "kubernetes_secret" "auth_grafana" {
+resource "kubernetes_secret" "auth_grafana_monitoring" {
   metadata {
     name      = "auth-grafana"
-    namespace = kubernetes_namespace.flight_project.metadata[0].name
+    namespace = kubernetes_namespace.monitoring.metadata[0].name
   }
-
   data = {
     GF_USER     = var.grafana_user
     GF_PASSWORD = var.grafana_pass
