@@ -18,10 +18,10 @@ Tout passe par la pipeline : il n'y a pas de mode de déploiement local.
 
 ## Infrastructure cible
 
-| VM | Rôle | Contenu |
-|---|---|---|
-| `k3s-server` | Cluster Kubernetes | K3s, runner `runner-test-kube` (shell) |
-| `runner-build` | Build d'images | Docker, runner `runner-build` (Docker, socket montée) |
+| VM | Taille | Rôle | Contenu |
+|---|---|---|---|
+| `k3s-server` | `d2-8` (4 vCPU, 8 Go) | Cluster Kubernetes | K3s, runner `runner-test-kube` (shell) |
+| `runner-build` | `d2-4` (2 vCPU, 4 Go) | Build d'images | Docker, runner `runner-build` (Docker, socket montée) |
 
 Schémas détaillés : [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -135,10 +135,10 @@ pre-commit run --all-files
 
 Projet de démonstration, pas de production :
 
-- UFW est le seul filtre réseau, et l'API Kubernetes (6443) est ouverte à toutes les sources (authentification par certificat uniquement).
+- UFW est le seul filtre réseau. Le SSH (22) et l'API Kubernetes (6443) sont ouverts à toutes les sources, faute d'adresse fixe : SSH n'accepte que les clefs (mot de passe et root désactivés) et l'API exige un certificat client. Restreindre les sources (VPN) reste à faire.
 - Groupe de sécurité OVH **par défaut** : le quota de groupes personnalisés est à 0 sur ce projet, d'où `firewall.tf.example` non appliqué.
 - `runner-terra` tourne sur un serveur bare metal personnel.
 - Socket Docker montée sur `runner-build`.
 - Empreintes SSH acquises au premier contact (`ssh-keyscan`, principe *trust on first use*).
 - Les secrets Kubernetes sont en clair dans l'état Terraform (backend restreint aux membres).
-- Cluster mono-nœud ; la VM `k3s-server` (2 vCPU / 4 Go) est juste pour la pile complète Airflow + monitoring.
+- Cluster mono-nœud ; la VM `k3s-server` (4 vCPU / 8 Go) est juste pour la pile complète Airflow + monitoring.

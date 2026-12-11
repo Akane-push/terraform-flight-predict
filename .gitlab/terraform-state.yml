@@ -8,6 +8,7 @@
     TF_HTTP_LOCK_METHOD: POST
     TF_HTTP_UNLOCK_METHOD: DELETE
 
+# Retry once, plan jobs only: transient network failure (Vault, GitLab API).
 .retry_once:
   retry:
     max: 1
