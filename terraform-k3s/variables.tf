@@ -22,8 +22,8 @@ variable "namespace_monitoring" {
   default     = "monitoring"
 
   validation {
-    condition     = can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", var.namespace))
-    error_message = "namespace must be a DNS-1123 label: lowercase letters, digits and hyphens, 63 characters max."
+    condition     = can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", var.namespace_monitoring))
+    error_message = "namespace_monitoring must be a DNS-1123 label: lowercase letters, digits and hyphens, 63 characters max."
   }
 }
 
