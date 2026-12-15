@@ -1,0 +1,30 @@
+- name: Upgrade packages
+  hosts: all
+  become: true
+  vars:
+    upgrade_allow_reboot: false
+  tasks:
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: true
+
+    - name: Check if a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: upgrade_reboot_required
+
+    - name: Report pending reboot
+      ansible.builtin.debug:
+        msg: "Reboot required on {{ inventory_hostname }}: rerun upgrade-hosts with UPGRADE_ALLOW_REBOOT=true"
+      when:
+        - upgrade_reboot_required.stat.exists
+        - not (upgrade_allow_reboot | bool)
+
+    - name: Reboot host
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when:
+        - upgrade_reboot_required.stat.exists
+        - upgrade_allow_reboot | bool

@@ -63,6 +63,7 @@ Deux états Terraform séparés, stockés dans le backend **GitLab-managed state
 | plan-infra | `plan-infra` | automatique | `runner-terra` |
 | provision | `apply-infra` | **manuel**, `main` | `runner-terra` |
 | configure | `configure-infra` | automatique après provision | `runner-terra` |
+| configure | `upgrade-hosts` | **manuel**, `main` | `runner-terra` |
 | plan-k3s | `plan-k3s` | automatique | `runner-terra` |
 | deploy | `apply-k3s` | **manuel**, `main` | `runner-terra` |
 | destroy | `plan-destroy-infra` puis `destroy-infra` | **manuel**, `main` | `runner-terra` |
@@ -134,6 +135,7 @@ pre-commit run --all-files
 - **JWT plutôt qu'AppRole** : aucun secret longue durée dans GitLab, identité liée au projet et à la branche.
 - **Deux états** : le cluster peut être replanifié sans toucher aux VM.
 - **Apply manuel sur plan sauvegardé** : pas de changement d'infra sans validation explicite.
+- **Mises à jour des paquets hors de la configuration** : `configure-infra` ne fait que rafraîchir le cache apt, ce qui le rend idempotent (`changed=0` au second passage). Les correctifs de sécurité passent par `unattended-upgrades` (quotidien). `upgrade-hosts` est une mise à jour complète **optionnelle**, à lancer après le premier `configure-infra` si les VM doivent durer (`UPGRADE_ALLOW_REBOOT=true` pour autoriser le redémarrage).
 
 ## Limites connues
 

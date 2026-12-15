@@ -7,6 +7,7 @@ configure-infra:
     - if: $CI_COMMIT_BRANCH == "main"
   needs:
     - apply-infra
+  resource_group: ansible-hosts
   script:
     - umask 077
     - GITLAB_RUNNER_BUILD_TOKEN="$(vault_kv flight-predict/gitlab-runners build_token)"
@@ -20,3 +21,20 @@ configure-infra:
     - cd "$ANSIBLE_DIR" && ansible-playbook playbook.yml
   after_script:
     - rm -f "${ANSIBLE_DIR:?}/inventory/group_vars/all/secrets.yml"
+
+upgrade-hosts:
+  extends: .vault_ssh
+  stage: configure
+  tags:
+    - runner-terra
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
+  allow_failure: true
+  needs:
+    - apply-infra
+  resource_group: ansible-hosts
+  variables:
+    UPGRADE_ALLOW_REBOOT: "false"
+  script:
+    - cd "$ANSIBLE_DIR" && ansible-playbook upgrade.yml -e "upgrade_allow_reboot=$UPGRADE_ALLOW_REBOOT"
