@@ -146,5 +146,5 @@ Projet de démonstration, pas de production :
 - Socket Docker montée sur `runner-build`.
 - Empreintes SSH acquises au premier contact (`ssh-keyscan`, principe *trust on first use*).
 - Les secrets Kubernetes sont en clair dans l'état Terraform (backend restreint aux membres).
-- IPv6 désactivé sur `k3s-server` (sysctl, `lo` conservé) : `registry.k8s.io` répond 403 aux requêtes venant de l'IPv6 d'OVH, et containerd ne permet pas de préférer IPv4. L'accès en IPv6 aux services n'est donc pas possible.
+- IPv6 désactivé dans le noyau sur `k3s-server` (`ipv6.disable=1`, un redémarrage au premier `configure-infra`) : `registry.k8s.io` répond 403 aux requêtes venant de l'IPv6 d'OVH, et containerd ne permet pas de préférer IPv4. Un simple sysctl ne suffit pas, `systemd-networkd` réactive l'IPv6 sur l'interface. L'accès en IPv6 aux services n'est donc pas possible.
 - Cluster mono-nœud ; la VM `k3s-server` (4 vCPU / 8 Go) est juste pour la pile complète Airflow + monitoring.

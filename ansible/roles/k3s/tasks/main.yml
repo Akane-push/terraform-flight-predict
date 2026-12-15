@@ -24,20 +24,39 @@
     proto: tcp
 
 # IPv4 only  ================================================
-- name: Disable IPv6 on network interfaces
+- name: Disable IPv6 in the kernel command line
   ansible.builtin.copy:
-    dest: /etc/sysctl.d/60-disable-ipv6.conf
+    dest: /etc/default/grub.d/60-disable-ipv6.cfg
     content: |
-      net.ipv6.conf.all.disable_ipv6 = 1
-      net.ipv6.conf.default.disable_ipv6 = 1
-      net.ipv6.conf.lo.disable_ipv6 = 0
+      GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX ipv6.disable=1"
     owner: root
     group: root
     mode: "0644"
-  notify: Apply sysctl settings
+  notify:
+    - Update GRUB
+    - Reboot to apply kernel settings
 
-- name: Apply sysctl settings before K3s starts
+- name: Disable IPv6 rules in UFW
+  ansible.builtin.lineinfile:
+    path: /etc/default/ufw
+    regexp: "^IPV6="
+    line: "IPV6=no"
+  notify: Reboot to apply kernel settings
+
+# Reboot now, before K3s pulls its first images.
+- name: Apply kernel settings before K3s starts
   ansible.builtin.meta: flush_handlers
+
+- name: Check that the IPv6 stack is disabled
+  ansible.builtin.stat:
+    path: /proc/sys/net/ipv6
+  register: k3s_ipv6_proc
+
+- name: Fail if IPv6 is still enabled
+  ansible.builtin.assert:
+    that: not k3s_ipv6_proc.stat.exists
+    fail_msg: "IPv6 is still enabled: check /proc/cmdline and the GRUB configuration"
+    quiet: true
 
 # K3s installation  ================================================
 - name: Check if K3s is already installed
