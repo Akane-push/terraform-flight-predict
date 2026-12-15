@@ -86,7 +86,6 @@ Vault tourne sur mon réseau local. La pipeline s'y authentifie en **JWT** (`id_
 | `flight-predict/openstack` | identifiants OpenStack (tenant, utilisateur, mot de passe) |
 | `flight-predict/lufth-credentials` | identifiants API Lufthansa |
 | `flight-predict/grafana` | compte Grafana |
-| `flight-predict/gitlab-secrets` | utilisateur et token du registry GitLab (secret Kubernetes `gitlab-registry`) |
 | `flight-predict/auth-api` | clef de l'API d'authentification |
 | `flight-predict/gitlab-runners` | tokens d'enregistrement des runners (`build_token`, `test_kube_token`) |
 

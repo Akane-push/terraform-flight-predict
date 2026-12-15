@@ -63,15 +63,3 @@ variable "grafana_pass" {
   type        = string
   sensitive   = true
 }
-
-variable "gitlab_registry_user" {
-  description = "GitLab registry username"
-  type        = string
-  sensitive   = true
-}
-
-variable "gitlab_registry_token" {
-  description = "GitLab registry token"
-  type        = string
-  sensitive   = true
-}

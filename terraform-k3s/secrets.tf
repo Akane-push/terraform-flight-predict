@@ -35,25 +35,3 @@ resource "kubernetes_secret" "auth_grafana_monitoring" {
     GF_PASSWORD = var.grafana_pass
   }
 }
-
-# GitLab registry  ================================================
-resource "kubernetes_secret" "gitlab_registry" {
-  metadata {
-    name      = "gitlab-registry"
-    namespace = kubernetes_namespace.flight_project.metadata[0].name
-  }
-
-  type = "kubernetes.io/dockerconfigjson"
-
-  data = {
-    ".dockerconfigjson" = jsonencode({
-      auths = {
-        "registry.gitlab.com" = {
-          username = var.gitlab_registry_user
-          password = var.gitlab_registry_token
-          auth     = base64encode("${var.gitlab_registry_user}:${var.gitlab_registry_token}")
-        }
-      }
-    })
-  }
-}
