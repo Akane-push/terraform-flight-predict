@@ -93,6 +93,10 @@ Variables CI GitLab : `VAULT_SERVER_URL` et `VAULT_AUTH_ROLE` (protégée). Aucu
 
 La clef SSH est chargée dans un `ssh-agent` depuis Vault (`ssh-add -t 3600 -`) : elle n'est jamais écrite sur disque. Les secrets Terraform passent par `TF_VAR_*`, jamais par un `terraform.tfvars` généré.
 
+### Droits de l'utilisateur OpenStack
+
+L'utilisateur OVH dont les identifiants sont dans `flight-predict/openstack` a seulement le rôle **Compute Operator** : il suffit pour créer et détruire les VM et la clef SSH. Le rôle Administrator n'est pas nécessaire.
+
 ## Sécurité
 
 - Secrets hors dépôt (Vault), `gitleaks` en CI et en pre-commit.
