@@ -23,6 +23,22 @@
     port: "32001"
     proto: tcp
 
+# IPv4 only  ================================================
+- name: Disable IPv6 on network interfaces
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/60-disable-ipv6.conf
+    content: |
+      net.ipv6.conf.all.disable_ipv6 = 1
+      net.ipv6.conf.default.disable_ipv6 = 1
+      net.ipv6.conf.lo.disable_ipv6 = 0
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl settings
+
+- name: Apply sysctl settings before K3s starts
+  ansible.builtin.meta: flush_handlers
+
 # K3s installation  ================================================
 - name: Check if K3s is already installed
   stat:
