@@ -23,6 +23,10 @@
     state: present
     update_cache: true
   when: not gitlab_runner_binary.stat.exists
+  register: gitlab_runner_install
+  until: gitlab_runner_install is succeeded
+  retries: 3
+  delay: 15
 
 - name: Enable and start GitLab Runner service
   ansible.builtin.service:

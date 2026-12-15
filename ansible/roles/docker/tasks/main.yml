@@ -27,6 +27,10 @@
     state: present
     update_cache: true
   when: not docker_binary.stat.exists
+  register: docker_install
+  until: docker_install is succeeded
+  retries: 3
+  delay: 15
 
 - name: Enable and start Docker service
   service:
